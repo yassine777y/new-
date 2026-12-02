@@ -1,18 +1,32 @@
-# 📋 Master Prompt — بناء شخصية 3D AI Mascot تفاعلية متكاملة
+# 📋 Master Prompt — بناء شخصية 3D AI Mascot تفاعلية متكاملة (إضافة لموقع موجود)
 
-> **الهدف:** هذا الـ Prompt احترافي وكامل. انسخه بالكامل وأعطه لأي AI مساعد (ChatGPT / Claude / Gemini) ليُنشئ لك مشروع **3D AI Mascot** متكامل يتفاعل مع كل إجابة + صوت حقيقي.
+> **الهدف:** هذا الـ Prompt احترافي وكامل. انسخه بالكامل وأعطه لأي AI مساعد (ChatGPT / Claude / Gemini) ليُنشئ لك **وحدة (module) شخصية 3D AI Mascot** متكاملة تُدمَج كـ **ميزة إضافية داخل موقع ويب قائم بالفعل** — تتفاعل مع كل إجابة + صوت حقيقي.
+
+---
+
+## 0) السياق المهم جداً ⚠️ — إضافة لموقع موجود
+
+**هذه الشخصية ليست موقعاً مستقلاً (standalone).** إنها **ميزة/وحدة (feature module) تُضاف إلى موقع ويب قائم بالفعل**. لذلك:
+
+- ابنِها كـ **مكوّن قابل للدمج (embeddable / drop-in component)**، لا كتطبيق صفحة كاملة يأخذ الشاشة كلها.
+- يجب أن **لا تتعارض** مع تصميم الموقع المضيف: استخدم **CSS encapsulated** (scoped class prefix مثل `kido-` أو CSS Modules / Shadow DOM) حتى لا تتسرب أنماطك إلى بقية الموقع ولا تتسرب أنماط الموقع إليك.
+- يجب أن **لا تلوّث الـ global scope** إلا عبر الـ API المُعلَن (`window.mascotController`). كل متغيرات Three.js يجب أن تبقى داخل الـ module.
+- يجب أن **يُنظَّف كل شيء عند الإزالة** (`dispose()`): renderer, geometries, materials, textures, event listeners, `ResizeObserver`, `requestAnimationFrame` — حتى لا تُسبّب تسرب ذاكرة (memory leak) في الموقع المضيف.
+- يجب أن تعمل **خارج الصندوق بأقل تكامل ممكن**: مثلاً سطر واحد مثل `<div id="kido-mascot"></div>` + استدعاء `initMascot('#kido-mascot')` يكفي لظهورها.
+- اختر **نمط العرض** حسب سياق الموقع المضيف (انظر القسم 7).
 
 ---
 
 ## 1) الهدف العام للمشروع
 
-أريد بناء **تطبيق ويب تفاعلي** يحتوي على **شخصية ثلاثية الأبعاد (3D AI Mascot)** اسمها **"Convenience Kid" / "Kido"**. الشخصية:
+أريد إضافة **شخصية ثلاثية الأبعاد (3D AI Mascot)** اسمها **"Convenience Kid" / "Kido"** كـ **وحدة قابلة للدمج** داخل موقع قائم. الشخصية:
 - تُبنى **برمجياً (procedurally)** عبر Three.js (ليست موديل خارجي جاهز).
 - **تتحرك وتتفاعل** مع كل إجابة من الـ AI Agent حسب المعنى (`emotion` + `animation`).
 - **تتكلّم بصوت حقيقي** عبر Text-to-Speech (Web Speech API) مع مزامنة حركة الفم (lip-sync).
-- واجهة **Dark Modern SaaS** تقسم الشاشة: مسرح 3D (يسار) + لوحة محادثة (يمين).
+- **واجهة Dark Modern SaaS** ذاتية الاحتواء (self-contained) — مسرح 3D + لوحة محادثة، لكن **قابلة للدمج كقسم/ودجت** وليست استيلاءً على الصفحة كلها.
 - تدعم **الإنجليزية والعربية (RTL)**.
 - قابلة للتوسعة: يمكن ربطها بـ LLM حقيقي لاحقاً بدون إعادة كتابة الكود.
+- **قابلة للدمج في أي موقع موجود** (React, vanilla HTML, أو أي إطار) بأقل تعديل.
 
 ---
 
@@ -207,29 +221,35 @@ function speakAnswer(text: string, opts: {
 
 ---
 
-## 7) واجهة المستخدم (Dark Modern SaaS UI)
+## 7) واجهة المستخدم (Dark Modern SaaS UI) — قابلة للدمج
 
-### التقسيم:
-- **شريط علوي (Top Bar):** شعار "Kido Studio" + أزرار: `Reference` / `Import GLB` / `Export GLB`.
-- **شبكة رئيسية (`workspace-grid`):**
-  - **يسار (`stage-panel`):** مسرح 3D + HUD:
-    - أعلى يسار: pill حالة مباشرة (animation + emotion + voice bars أثناء الكلام).
-    - أعلى يمين: شريط زوايا الكاميرا (`Front`/`3/4`/`Side`/`Back`/`Face`) + زر `Wireframe`.
-    - أسفل: رصيف 8 أزرار حركة + تلميح "Drag to orbit 360°".
-  - **يمين (`chat-panel`):**
-    - رأس: هوية الـ Agent + `provider-tag` + **زر JSON** + **زر Mute/Unmute 🔊**.
-    - سجل الرسائل (RTL للعربية) مع chips قابلة للنقر لإعادة تشغيل animation/emotion.
-    - شريط quick prompts.
-    - composer (input + Send).
-- **Toast** عائم للأخطاء/التأكيدات.
-- **Modal مرجعي** يعرض صورة الـ reference بجانب checklist.
+> لأن هذه **إضافة لموقع موجود**، يجب أن تكون الواجهة **ذاتية الاحتواء (self-contained)** وأنماطها **scoped** (بادئة `kido-` أو CSS Modules) حتى لا تؤثر على تصميم الموقع المضيف ولا تتأثر به.
 
-### الستايل:
-- خلفية: `#07090f` مع تدرّجات radial برتقالية/زرقة خفيفة.
+### ثلاثة أنماط دمج (Embed Modes) — اختر الأنسب لسياق الموقع المضيف:
+
+1. **`section` (قسم مدمج):** يُحجز له مساحة داخل صفحة الموقع (مثلاً قسم "اسأل Kido"). واجهة split كاملة (مسرح + محادثة). الأنسب للصفحات التعريفية/landing.
+2. **`docked` (مساعد جانبي):** لوحة محادثة + مسرح 3D صغير مثبّتة على جانب الشاشة (مثل chat widgets). الأنسب لـ SaaS / dashboards.
+3. **`floating` (مساعد عائم):** زر دائري صغير (FAB) عند الضغط عليه ينفتح مسرح + محادثة. الأنسب للمواقع العامة/التجارية.
+
+### العناصر المشتركة (في كل الأنماط):
+- **شريط علوي مصغر (header):** شعار "Kido" + `provider-tag` + **زر JSON** + **زر Mute/Unmute 🔊** + زر إغلاق (في الأنماط docked/floating).
+- **مسرح 3D (`kido-stage-panel`):**
+  - أعلى يسار: pill حالة مباشرة (animation + emotion + voice bars أثناء الكلام).
+  - أعلى يمين: شريط زوايا الكاميرا (`Front`/`3/4`/`Side`/`Back`/`Face`) + زر `Wireframe`.
+  - أسفل: رصيف 8 أزرار حركة + تلميح "Drag to orbit 360°".
+- **لوحة محادثة (`kido-chat-panel`):**
+  - سجل الرسائل (RTL للعربية) مع chips قابلة للنقر لإعادة تشغيل animation/emotion.
+  - شريط quick prompts.
+  - composer (input + Send).
+- **Toast** عائم للأخطاء/التأكيدات (scoped داخل الـ container).
+- **Modal مرجعي** يعرض صورة الـ reference بجانب checklist (اختياري).
+
+### الستايل (scoped):
+- خلفية الـ container: `#07090f` مع تدرّجات radial برتقالية/زرقة خفيفة — **محصورة داخل الـ container فقط**.
 - أسطح زجاجية (`backdrop-filter: blur`) للـ HUD.
 - لون مميز (accent): `#ff6b1a`.
-- خط: `Inter` + دعم `Noto Sans Arabic`.
-- **متجاوب:** ديسكتوب split كامل (`100dvh`)؛ موبايل (`max-width: 960px`) stack عمودي.
+- خط: `Inter` + دعم `Noto Sans Arabic` — حمّلها داخل الـ module إن لزم.
+- **متجاوب:** ديسكتوب split كامل (`100dvh` داخل الـ container)؛ موبايل (`max-width: 960px`) stack عمودي.
 
 ---
 
@@ -245,9 +265,26 @@ function speakAnswer(text: string, opts: {
 
 ---
 
-## 9) الـ API العام (Global JS API)
+## 9) الـ API العام (Integration + Control)
 
-اكشف الـ controller على `window.mascotController`:
+### أ) دالة الدمج (Embed API) — للدخول إلى الموقع المضيف
+```ts
+// تهيئة الـ mascot داخل أي عنصر في الموقع المضيف
+const mascot = initMascot(container: string | HTMLElement, options?: {
+  mode?: 'section' | 'docked' | 'floating';   // نمط العرض
+  provider?: AgentProvider;                    // Mock افتراضياً، أو LLM حقيقي
+  voiceEnabled?: boolean;                      // صوت مفعّل افتراضياً
+  theme?: 'dark' | 'light';                    // تكيّف مع الموقع المضيف
+  accent?: string;                             // لون مميز مخصص
+  onStateChange?: (snap: ControllerSnapshot) => void;
+}): MascotHandle;
+
+mascot.dispose();   // تنظيف كامل عند الإزالة من الموقع المضيف (إلزامي)
+```
+- **يجب أن تعمل بأقل تكامل:** `<div id="kido-mascot"></div>` + `initMascot('#kido-mascot')` يكفي.
+- `dispose()` ينظّف renderer/geometries/materials/textures/listeners/RAF — **بدون تسرب ذاكرة**.
+
+### ب) الـ Controller العام — مكشوف على `window.mascotController` أيضاً
 ```ts
 window.mascotController = {
   setState(animation, durationMs?),   // تغيير الحركة
@@ -270,7 +307,9 @@ window.mascotController = {
 - **lucide-react** للأيقونات.
 - **Web Speech API** (`window.speechSynthesis`) للصوت.
 - البناء يجب أن ينجح: `tsc -b && vite build` بدون أخطاء، و`npm run typecheck` نظيف.
-- `base: './'` في Vite (مسارات نسبية) + `.nojekyll` للنشر على GitHub Pages.
+- **يجب أن يُبنى كـ module قابل للدمج** — عبر Vite **library mode** (`build.lib`) لإنتاج `kido-mascot.js` (UMD/IIFE) قابل للتحميل في أي موقع، بالإضافة إلى نسخة demo standalone.
+- **CSS scoped:** بادئة `kido-` (أو CSS Modules) حتى لا تتسرب الأنماط للموقع المضيف.
+- `base: './'` في Vite (مسارات نسبية) + `.nojekyll` للنشر على GitHub Pages (للنسخة demo).
 
 ---
 
@@ -282,6 +321,8 @@ window.mascotController = {
 4. **التزامن الكامل:** الصوت + lip-sync + الحركة + الانفعال كلها تبدأ وتنتهي معاً.
 5. **ثنائية اللغة:** كل النصوص (إجابات الـ Agent، labels الأزرار) إنجليزية + عربية مع RTL.
 6. **البناء نظيف:** صفر أخطاء TypeScript، صفر قمم NaN، الـ GLB صالح.
+7. **هذه إضافة لموقع موجود — لا تستولِ على الصفحة:** ابنِها كـ module قابل للدمج، وCSS scoped، و`dispose()` نظيف بدون تسرب ذاكرة.
+8. **لا تلمس أو تكسر ملفات الموقع المضيف** — الـ module يُضاف جنبها فقط.
 
 ---
 
@@ -289,19 +330,42 @@ window.mascotController = {
 
 ```bash
 npm install
-npm run dev        # تطوير على http://localhost:5173
-npm run build      # بناء الإنتاج إلى dist/
+npm run dev        # تطوير / معاينة demo على http://localhost:5173
+npm run build      # بناء الإنتاج (demo standalone + library bundle للدمج)
 npm run preview    # معاينة البناء
+```
+
+### دمج الـ mascot داخل موقع قائم (مثال):
+```html
+<!-- 1) حاوية في أي صفحة من موقعك -->
+<div id="kido-mascot" style="width: 100%; height: 520px;"></div>
+
+<!-- 2) حمّل الـ bundle -->
+<script src="/assets/kido-mascot.js"></script>
+
+<!-- 3) شغّل -->
+<script>
+  const mascot = Kido.initMascot('#kido-mascot', {
+    mode: 'section',
+    voiceEnabled: true,
+    onStateChange: (s) => console.log('mascot:', s.animation, s.emotion),
+  });
+  // mascot.dispose();   // عند الإزالة — تنظيف كامل
+</script>
 ```
 
 ---
 
 ## ✅ المخرج المتوقع
 
-مشروع ويب متكامل:
+**وحدة (module) قابلة للدمج** تُضاف لموقع قائم بالفعل:
 - شخصية 3D برمجية "Convenience Kid" بمواصفات دقيقة.
 - تتفاعل حركياً وانفعالياً مع كل إجابة (`{ answer, emotion, animation }`).
 - **تتكلّم بصوت حقيقي** (Web Speech API) مع lip-sync متزامن وزر كتم.
+- **تُدمَج في أي موقع موجود** (section / docked / floating) بأقل تكامل + `dispose()` نظيف.
+- واجهة Dark SaaS متجاوبة EN/AR، أنماط scoped لا تؤثر على الموقع المضيف.
+- قابل للتوسعة بـ LLM حقيقي.
+- قابل للنشر كـ static (GitHub Pages / أي CDN) + library bundle للدمج.
 - واجهة Dark SaaS متجاوبة EN/AR.
 - قابل للتوسعة بـ LLM حقيقي.
 - قابل للنشر كـ static (GitHub Pages / أي CDN).
