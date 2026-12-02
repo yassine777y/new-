@@ -1,32 +1,32 @@
-# 📋 Master Prompt — بناء شخصية 3D AI Mascot تفاعلية متكاملة (إضافة لموقع موجود)
+# 📋 Master Prompt — بناء شخصية 3D AI Mascot تفاعلية متكاملة (إضافة لتطبيق/حل قائم)
 
-> **الهدف:** هذا الـ Prompt احترافي وكامل. انسخه بالكامل وأعطه لأي AI مساعد (ChatGPT / Claude / Gemini) ليُنشئ لك **وحدة (module) شخصية 3D AI Mascot** متكاملة تُدمَج كـ **ميزة إضافية داخل موقع ويب قائم بالفعل** — تتفاعل مع كل إجابة + صوت حقيقي.
+> **الهدف:** هذا الـ Prompt احترافي وكامل. انسخه بالكامل وأعطه لأي AI مساعد (ChatGPT / Claude / Gemini) ليُنشئ لك **وحدة (module) شخصية 3D AI Mascot** متكاملة تُدمَج كـ **ميزة إضافية داخل تطبيق/حل (app) قائم بالفعل** — تتفاعل مع كل إجابة + صوت حقيقي.
 
 ---
 
-## 0) السياق المهم جداً ⚠️ — إضافة لموقع موجود
+## 0) السياق المهم جداً ⚠️ — إضافة لتطبيق/حل قائم
 
-**هذه الشخصية ليست موقعاً مستقلاً (standalone).** إنها **ميزة/وحدة (feature module) تُضاف إلى موقع ويب قائم بالفعل**. لذلك:
+**هذه الشخصية ليست تطبيقاً مستقلاً (standalone).** إنها **ميزة/وحدة (feature module) تُضاف إلى تطبيق/حل (app solution) قائم بالفعل**. لذلك:
 
-- ابنِها كـ **مكوّن قابل للدمج (embeddable / drop-in component)**، لا كتطبيق صفحة كاملة يأخذ الشاشة كلها.
-- يجب أن **لا تتعارض** مع تصميم الموقع المضيف: استخدم **CSS encapsulated** (scoped class prefix مثل `kido-` أو CSS Modules / Shadow DOM) حتى لا تتسرب أنماطك إلى بقية الموقع ولا تتسرب أنماط الموقع إليك.
+- ابنِها كـ **مكوّن قابل للدمج (embeddable / drop-in component)**، لا كشاشة كاملة تستولي على واجهة التطبيق المضيف.
+- يجب أن **لا تتعارض** مع تصميم التطبيق المضيف: استخدم **CSS encapsulated** (scoped class prefix مثل `kido-` أو CSS Modules / Shadow DOM) حتى لا تتسرب أنماطك إلى بقية التطبيق ولا تتسرب أنماط التطبيق إليك.
 - يجب أن **لا تلوّث الـ global scope** إلا عبر الـ API المُعلَن (`window.mascotController`). كل متغيرات Three.js يجب أن تبقى داخل الـ module.
-- يجب أن **يُنظَّف كل شيء عند الإزالة** (`dispose()`): renderer, geometries, materials, textures, event listeners, `ResizeObserver`, `requestAnimationFrame` — حتى لا تُسبّب تسرب ذاكرة (memory leak) في الموقع المضيف.
+- يجب أن **يُنظَّف كل شيء عند الإزالة** (`dispose()`): renderer, geometries, materials, textures, event listeners, `ResizeObserver`, `requestAnimationFrame` — حتى لا تُسبّب تسرب ذاكرة (memory leak) في التطبيق المضيف.
 - يجب أن تعمل **خارج الصندوق بأقل تكامل ممكن**: مثلاً سطر واحد مثل `<div id="kido-mascot"></div>` + استدعاء `initMascot('#kido-mascot')` يكفي لظهورها.
-- اختر **نمط العرض** حسب سياق الموقع المضيف (انظر القسم 7).
+- اختر **نمط العرض** حسب سياق التطبيق المضيف (انظر القسم 7).
 
 ---
 
 ## 1) الهدف العام للمشروع
 
-أريد إضافة **شخصية ثلاثية الأبعاد (3D AI Mascot)** اسمها **"Convenience Kid" / "Kido"** كـ **وحدة قابلة للدمج** داخل موقع قائم. الشخصية:
+أريد إضافة **شخصية ثلاثية الأبعاد (3D AI Mascot)** اسمها **"Convenience Kid" / "Kido"** كـ **وحدة قابلة للدمج** داخل تطبيق/حل قائم. الشخصية:
 - تُبنى **برمجياً (procedurally)** عبر Three.js (ليست موديل خارجي جاهز).
 - **تتحرك وتتفاعل** مع كل إجابة من الـ AI Agent حسب المعنى (`emotion` + `animation`).
 - **تتكلّم بصوت حقيقي** عبر Text-to-Speech (Web Speech API) مع مزامنة حركة الفم (lip-sync).
-- **واجهة Dark Modern SaaS** ذاتية الاحتواء (self-contained) — مسرح 3D + لوحة محادثة، لكن **قابلة للدمج كقسم/ودجت** وليست استيلاءً على الصفحة كلها.
+- **واجهة Dark Modern SaaS** ذاتية الاحتواء (self-contained) — مسرح 3D + لوحة محادثة، لكن **قابلة للدمج كقسم/لوحة** وليست استيلاءً على واجهة التطبيق كلها.
 - تدعم **الإنجليزية والعربية (RTL)**.
 - قابلة للتوسعة: يمكن ربطها بـ LLM حقيقي لاحقاً بدون إعادة كتابة الكود.
-- **قابلة للدمج في أي موقع موجود** (React, vanilla HTML, أو أي إطار) بأقل تعديل.
+- **قابلة للدمج في أي تطبيق موجود** (React, Vue, vanilla JS، Electron، أو أي إطار) بأقل تعديل.
 
 ---
 
@@ -223,13 +223,13 @@ function speakAnswer(text: string, opts: {
 
 ## 7) واجهة المستخدم (Dark Modern SaaS UI) — قابلة للدمج
 
-> لأن هذه **إضافة لموقع موجود**، يجب أن تكون الواجهة **ذاتية الاحتواء (self-contained)** وأنماطها **scoped** (بادئة `kido-` أو CSS Modules) حتى لا تؤثر على تصميم الموقع المضيف ولا تتأثر به.
+> لأن هذه **إضافة لتطبيق قائم**، يجب أن تكون الواجهة **ذاتية الاحتواء (self-contained)** وأنماطها **scoped** (بادئة `kido-` أو CSS Modules) حتى لا تؤثر على تصميم التطبيق المضيف ولا تتأثر به.
 
-### ثلاثة أنماط دمج (Embed Modes) — اختر الأنسب لسياق الموقع المضيف:
+### ثلاثة أنماط دمج (Embed Modes) — اختر الأنسب لسياق التطبيق المضيف:
 
-1. **`section` (قسم مدمج):** يُحجز له مساحة داخل صفحة الموقع (مثلاً قسم "اسأل Kido"). واجهة split كاملة (مسرح + محادثة). الأنسب للصفحات التعريفية/landing.
-2. **`docked` (مساعد جانبي):** لوحة محادثة + مسرح 3D صغير مثبّتة على جانب الشاشة (مثل chat widgets). الأنسب لـ SaaS / dashboards.
-3. **`floating` (مساعد عائم):** زر دائري صغير (FAB) عند الضغط عليه ينفتح مسرح + محادثة. الأنسب للمواقع العامة/التجارية.
+1. **`section` (قسم/شاشة مدمجة):** يُحجز له مساحة داخل شاشة من شاشات التطبيق (مثلاً تبويب \"اسأل Kido\"). واجهة split كاملة (مسرح + محادثة). الأنسب للشاشات التعريفية داخل التطبيق (onboarding / help center).
+2. **`docked` (مساعد جانبي):** لوحة محادثة + مسرح 3D صغير مثبّتة على جانب الواجهة (side rail / chat panel). الأنسب لـ SaaS apps / dashboards / admin panels.
+3. **`floating` (مساعد عائم):** زر دائري صغير (FAB) يطفو فوق واجهة التطبيق، عند الضغط عليه ينفتح مسرح + محادثة. الأنسب للتطبيقات العامة/التجارية/الموبايل.
 
 ### العناصر المشتركة (في كل الأنماط):
 - **شريط علوي مصغر (header):** شعار "Kido" + `provider-tag` + **زر JSON** + **زر Mute/Unmute 🔊** + زر إغلاق (في الأنماط docked/floating).
@@ -267,19 +267,19 @@ function speakAnswer(text: string, opts: {
 
 ## 9) الـ API العام (Integration + Control)
 
-### أ) دالة الدمج (Embed API) — للدخول إلى الموقع المضيف
+### أ) دالة الدمج (Embed API) — للدخول إلى التطبيق المضيف
 ```ts
-// تهيئة الـ mascot داخل أي عنصر في الموقع المضيف
+// تهيئة الـ mascot داخل أي عنصر في التطبيق المضيف
 const mascot = initMascot(container: string | HTMLElement, options?: {
   mode?: 'section' | 'docked' | 'floating';   // نمط العرض
   provider?: AgentProvider;                    // Mock افتراضياً، أو LLM حقيقي
   voiceEnabled?: boolean;                      // صوت مفعّل افتراضياً
-  theme?: 'dark' | 'light';                    // تكيّف مع الموقع المضيف
+  theme?: 'dark' | 'light';                    // تكيّف مع التطبيق المضيف
   accent?: string;                             // لون مميز مخصص
   onStateChange?: (snap: ControllerSnapshot) => void;
 }): MascotHandle;
 
-mascot.dispose();   // تنظيف كامل عند الإزالة من الموقع المضيف (إلزامي)
+mascot.dispose();   // تنظيف كامل عند الإزالة من التطبيق المضيف (إلزامي)
 ```
 - **يجب أن تعمل بأقل تكامل:** `<div id="kido-mascot"></div>` + `initMascot('#kido-mascot')` يكفي.
 - `dispose()` ينظّف renderer/geometries/materials/textures/listeners/RAF — **بدون تسرب ذاكرة**.
@@ -307,8 +307,8 @@ window.mascotController = {
 - **lucide-react** للأيقونات.
 - **Web Speech API** (`window.speechSynthesis`) للصوت.
 - البناء يجب أن ينجح: `tsc -b && vite build` بدون أخطاء، و`npm run typecheck` نظيف.
-- **يجب أن يُبنى كـ module قابل للدمج** — عبر Vite **library mode** (`build.lib`) لإنتاج `kido-mascot.js` (UMD/IIFE) قابل للتحميل في أي موقع، بالإضافة إلى نسخة demo standalone.
-- **CSS scoped:** بادئة `kido-` (أو CSS Modules) حتى لا تتسرب الأنماط للموقع المضيف.
+- **يجب أن يُبنى كـ module قابل للدمج** — عبر Vite **library mode** (`build.lib`) لإنتاج `kido-mascot.js` (UMD/IIFE) قابل للتحميل في أي تطبيق، بالإضافة إلى نسخة demo standalone.
+- **CSS scoped:** بادئة `kido-` (أو CSS Modules) حتى لا تتسرب الأنماط للتطبيق المضيف.
 - `base: './'` في Vite (مسارات نسبية) + `.nojekyll` للنشر على GitHub Pages (للنسخة demo).
 
 ---
@@ -321,8 +321,8 @@ window.mascotController = {
 4. **التزامن الكامل:** الصوت + lip-sync + الحركة + الانفعال كلها تبدأ وتنتهي معاً.
 5. **ثنائية اللغة:** كل النصوص (إجابات الـ Agent، labels الأزرار) إنجليزية + عربية مع RTL.
 6. **البناء نظيف:** صفر أخطاء TypeScript، صفر قمم NaN، الـ GLB صالح.
-7. **هذه إضافة لموقع موجود — لا تستولِ على الصفحة:** ابنِها كـ module قابل للدمج، وCSS scoped، و`dispose()` نظيف بدون تسرب ذاكرة.
-8. **لا تلمس أو تكسر ملفات الموقع المضيف** — الـ module يُضاف جنبها فقط.
+7. **هذه إضافة لتطبيق قائم — لا تستولِ على الواجهة:** ابنِها كـ module قابل للدمج، وCSS scoped، و`dispose()` نظيف بدون تسرب ذاكرة.
+8. **لا تلمس أو تكسر ملفات/حالة التطبيق المضيف** — الـ module يُضاف جنبها فقط، ولا يلمس global state/shared stores.
 
 ---
 
@@ -335,9 +335,28 @@ npm run build      # بناء الإنتاج (demo standalone + library bundle �
 npm run preview    # معاينة البناء
 ```
 
-### دمج الـ mascot داخل موقع قائم (مثال):
+### دمج الـ mascot داخل تطبيق قائم (مثال):
+
+**خيار A — تطبيق React/Vue قائم:**
+```tsx
+// استيراد كـ React component داخل أي شاشة من تطبيقك
+import { KidoMascot } from 'kido-mascot';
+
+export function HelpScreen() {
+  return (
+    <KidoMascot
+      mode="section"
+      voiceEnabled
+      onStateChange={(s) => console.log('mascot:', s.animation, s.emotion)}
+    />
+  );
+}
+// عند unmount: الـ component ينظّف نفسه تلقائياً (dispose) — بدون تسرب ذاكرة
+```
+
+**خيار B — تطبيق vanilla / Electron / desktop app:**
 ```html
-<!-- 1) حاوية في أي صفحة من موقعك -->
+<!-- 1) حاوية في أي شاشة/واجهة من تطبيقك -->
 <div id="kido-mascot" style="width: 100%; height: 520px;"></div>
 
 <!-- 2) حمّل الـ bundle -->
@@ -350,7 +369,7 @@ npm run preview    # معاينة البناء
     voiceEnabled: true,
     onStateChange: (s) => console.log('mascot:', s.animation, s.emotion),
   });
-  // mascot.dispose();   // عند الإزالة — تنظيف كامل
+  // mascot.dispose();   // عند مغادرة الشاشة — تنظيف كامل
 </script>
 ```
 
@@ -358,12 +377,12 @@ npm run preview    # معاينة البناء
 
 ## ✅ المخرج المتوقع
 
-**وحدة (module) قابلة للدمج** تُضاف لموقع قائم بالفعل:
+**وحدة (module) قابلة للدمج** تُضاف لتطبيق/حل قائم بالفعل:
 - شخصية 3D برمجية "Convenience Kid" بمواصفات دقيقة.
 - تتفاعل حركياً وانفعالياً مع كل إجابة (`{ answer, emotion, animation }`).
 - **تتكلّم بصوت حقيقي** (Web Speech API) مع lip-sync متزامن وزر كتم.
-- **تُدمَج في أي موقع موجود** (section / docked / floating) بأقل تكامل + `dispose()` نظيف.
-- واجهة Dark SaaS متجاوبة EN/AR، أنماط scoped لا تؤثر على الموقع المضيف.
+- **تُدمَج في أي تطبيق موجود** (section / docked / floating) بأقل تكامل + `dispose()` نظيف.
+- واجهة Dark SaaS متجاوبة EN/AR، أنماط scoped لا تؤثر على التطبيق المضيف.
 - قابل للتوسعة بـ LLM حقيقي.
 - قابل للنشر كـ static (GitHub Pages / أي CDN) + library bundle للدمج.
 - واجهة Dark SaaS متجاوبة EN/AR.
